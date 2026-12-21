@@ -7,13 +7,20 @@
 
 ---
 
-## 一、快速部署（办公室新电脑）
+## 一、环境要求与快速部署（办公室新电脑）
 
-### 前置依赖
-- Windows 10/11 + NVIDIA GPU（推荐 RTX 3060/4070 12GB+，支持 CUDA 12.8）
-- [MuseScore Studio 4](https://musescore.org)（默认支持 `Z:\MuseScore 4\bin\MuseScore4.exe` 或通过 `-MuseScorePath` 指定）
-- `ffmpeg`（建议 `winget install Gyan.FFmpeg`）
-- [`uv`](https://docs.astral.sh/uv/)（`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`）
+### 完整环境要求清单
+
+| 项目 | 要求 / 推荐 | 说明 / 安装命令 |
+| :--- | :--- | :--- |
+| 操作系统 | Windows 10 / 11（64 位） | 脚本为 PowerShell 5.1 / 7+ |
+| 显卡 (GPU) | **NVIDIA GPU，显存推荐 12 GB+** | 支持 CUDA 12.8（如 RTX 3060 12G / 4070 / 4080）；8 GB 勉强可跑，CPU 极慢 |
+| 硬盘空间 | **建议预留 ≥ 15 GB** | `.venv` + PyTorch 约 5 GB；`MuScriptor-large` 约 5.1 GB；分轨模型约 1.8 GB |
+| 网络 | 仅首次部署需要联网 | 需能访问 PyTorch / PyPI / HuggingFace（权重缓存后全程可离线运行） |
+| **MuseScore Studio 4** | 4.x（实测 4.7.5） | https://musescore.org （默认支持 `Z:\MuseScore 4\...` 或通过 `-MuseScorePath` 指定） |
+| **uv** | 最新版 | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"` |
+| **ffmpeg** | 推荐安装 | `winget install Gyan.FFmpeg`（用于 MP3/FLAC 转码、音频信息检测与 QA PNG 缩略图） |
+| **Python** | 无需手动装 | `uv` 会自动拉取隔离的 Python 3.12 |
 
 ### 一键安装
 ```powershell
@@ -21,11 +28,11 @@ git clone https://github.com/GroguZhang/audio2mscz-v2.git
 cd audio2mscz-v2
 .\setup.ps1
 ```
-若办公室电脑不想先下 Route 2 的 1.8 GB 分轨模型，可只跑 Route 1：
-```powershell
-.\setup.ps1 -SkipModels
-```
-> 注意：`run_audio2mscz_v2.ps1` 中默认设置了 `$env:HF_HUB_OFFLINE = "1"`。**新电脑第一次跑 Route 1 前**，先手动联网执行一次 `uvx --python 3.12 --torch-backend=cu128 muscriptor transcribe --help` 或临时取消 `HF_HUB_OFFLINE` 以缓存 `MuScriptor-large`（约 5.1 GB）与 `beat_this`（77 MB）。
+可选参数：
+- 只跑 **Route 1**（先不下 1.8 GB 分轨模型）：`.\setup.ps1 -SkipModels`
+- 只补拉 **Route 1** 缓存（跳过 Route 2 依赖）：`.\setup.ps1 -SkipModels`（会自动预热 `MuScriptor-large` 和 `beat_this`）
+- 暂不预热 HuggingFace 大模型（离线/弱网环境）：`.\setup.ps1 -SkipMuScriptor`
+- 若 MuseScore 4 装在 C 盘默认位置，运行时加上 `-MuseScorePath "C:\Program Files\MuseScore 4\bin\MuseScore4.exe"`。
 
 ---
 
