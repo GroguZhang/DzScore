@@ -1,0 +1,11 @@
+# audio2mscz_v2 Route 2 venv dependencies (Python 3.12 + CUDA 12.8)
+# Install PyTorch first with:
+#   uv pip install --python .venv/Scripts/python.exe torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+audio-separator==0.49.1
+audioread==3.1.0
+mido==1.3.3
+numpy==2.5.5
+scipy==1.18.1
+setuptools==80.10.2
+soundfile==0.14.0
+transkun==2.0.1

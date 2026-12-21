@@ -1,0 +1,32 @@
+# Python / venv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local data, models & generated artifacts
+models/
+input/
+output/
+logs/
+_qa/
+.trash/
+
+# Large media & score exports
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.ckpt
+*.th
+*.pt
+*.pth
+*.onnx
+*.mscz
+*.pdf
+*.png
+*.mid
+*.musicxml
+*.log
+*.bak
