@@ -1,118 +1,103 @@
-# audio2mscz_v2 — 本地音频转多轨乐谱工作流（MuseScore 4 四件套）
+# audio2mscz_v2 — 本地音频转多轨乐谱工作流（MuseScore 4 四件套 + WorkBuddy 批处理引擎）
 
-一套在 Windows + NVIDIA GPU 上可复现、可离线运行的音频扒谱工作流。  
-输入任意 `.wav` / `.mp3`，输出可编辑总谱四件套：**`.mscz` / `.musicxml` / `.mid` / `.pdf`**，并附带自动化可演奏性质检与谱面后处理脚本。
+一套在 Windows + NVIDIA GPU 上可复现、可离线运行、零弹窗的音频扒谱与专业制谱工作流。  
+输入任意 `.wav` / `.mp3` / `.flac`，自动输出可编辑总谱四件套：**`.mscz` / `.musicxml` / `.mid` / `.pdf`**（可选导出分谱 PDF 与 DAW 原律动双版 MIDI），并内置自动调号/和弦标记、原音频实测力度清洗、自动化可演奏性质检与结构化 `run_report.json`。
 
 > 本仓库仅包含代码、配置、部署脚本与实测报告；**不包含**模型权重（`.ckpt`/`.th`）、虚拟环境（`.venv`）、音频素材和生成谱面。
 
 ---
 
-## 一、环境要求与快速部署（办公室新电脑）
+## 一、核心升级亮点（v2.1 — 零新增依赖）
 
-### 完整环境要求清单
-
-| 项目 | 要求 / 推荐 | 说明 / 安装命令 |
-| :--- | :--- | :--- |
-| 操作系统 | Windows 10 / 11（64 位） | 脚本为 PowerShell 5.1 / 7+ |
-| 显卡 (GPU) | **NVIDIA GPU，显存推荐 12 GB+** | 支持 CUDA 12.8（如 RTX 3060 12G / 4070 / 4080）；8 GB 勉强可跑，CPU 极慢 |
-| 硬盘空间 | **建议预留 ≥ 15 GB** | `.venv` + PyTorch 约 5 GB；`MuScriptor-large` 约 5.1 GB；分轨模型约 1.8 GB |
-| 网络 | 仅首次部署需要联网 | 需能访问 PyTorch / PyPI / HuggingFace（权重缓存后全程可离线运行） |
-| **MuseScore Studio 4** | 4.x（实测 4.7.5） | https://musescore.org （默认支持 `Z:\MuseScore 4\...` 或通过 `-MuseScorePath` 指定） |
-| **uv** | 最新版 | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"` |
-| **ffmpeg** | 推荐安装 | `winget install Gyan.FFmpeg`（用于 MP3/FLAC 转码、音频信息检测与 QA PNG 缩略图） |
-| **Python** | 无需手动装 | `uv` 会自动拉取隔离的 Python 3.12 |
-
-### 一键安装
-```powershell
-git clone https://github.com/GroguZhang/audio2mscz-v2.git
-cd audio2mscz-v2
-.\setup.ps1
-```
-可选参数：
-- 只跑 **Route 1**（先不下 1.8 GB 分轨模型）：`.\setup.ps1 -SkipModels`
-- 只补拉 **Route 1** 缓存（跳过 Route 2 依赖）：`.\setup.ps1 -SkipModels`（会自动预热 `MuScriptor-large` 和 `beat_this`）
-- 暂不预热 HuggingFace 大模型（离线/弱网环境）：`.\setup.ps1 -SkipMuScriptor`
-- 若 MuseScore 4 装在 C 盘默认位置，运行时加上 `-MuseScorePath "C:\Program Files\MuseScore 4\bin\MuseScore4.exe"`。
+1. **统一 Python CLI 入口（`scripts/cli.py`）**：摆脱 PowerShell 执行策略限制，支持 `--profile chamber|jazz|leadsheet|pop`、`--resume`（SHA-256 指纹幂等断点续跑）、`--json-events`（NDJSON 实时进度流）与原子写入 `<OutputDir>/run_report.json`，直接适配 **WorkBuddy / Agent 调度**。
+2. **节拍与速度轴彻底对齐**：修复 Route 1 强写 `--tempo-map` 后又在 XML 抹平的矛盾（默认 `--tempo-mode auto` 沿用 MuScriptor 稳速检测，支持 `auto|fixed|map` 并透传 `--grid`、`--quantize-strength`、`--trim-leading-bars`、`--bpm`、`--beats-per-bar`、`--first-downbeat`）；Route 2 升级为坏拍修复 + 最小二乘回归 + 9 拍二次平滑 + 小节线简化可逆时间轴。
+3. **MuseScore 4 无弹窗稳定调用（`scripts/musescore_runner.py`）**：自动探测 MuseScore 4（无需硬编码 `Z:\`）、Windows `CREATE_NO_WINDOW`、子进程隔离 Qt 环境变量、120s 超时防挂死、魔数校验；导入量化 MIDI 时显式关闭 `HumanPerformance` / `RecognizePickupBar` / `SimplifyDurations` 防止 MuseScore 改写节奏；支持自动 A4 排版与 `--keep-parts-pdf`（从清洗后的成品总谱出分谱）。
+4. **零依赖调号 + 移调乐器重拼 + 和弦标记（`scripts/harmony_and_key.py`）**：纯 NumPy Krumhansl-Kessler 调性检测 + 和声支持度消歧 + Viterbi 和弦识别，自动写入 MusicXML `<key>`（兼容降 B/降 E 萨克斯等移调乐器升降号重拼）与可选 `<harmony>` 和弦符号。
+5. **原音频引导清洗 + “只洗一次、双轨出口”（`scripts/audio_guided_clean.py`）**：开启 `--audio-guided-clean` 后，用原音频起音后 60ms RMS 重建真实 velocity、±4s 局部 Top-10% + 全局 -20dB 双门限去鬼音、人声 $f_0..4f_0$ 谐波频谱核验（先于跳音滤波）、可选分音高包络裁尾；开启 `--export-daw-midi` 可同步输出与谱面音符 100% 一致但保留原演奏微时差的 `_daw.mid`；内置 ±600ms 宽窗 WAV–MIDI 偏移诊断。
+6. **Route 2 提速 & 35 乐器全覆盖**：`batch_muscriptor_stems.py` 单进程仅加载 1 次 `MuScriptor-large` 转录全部活跃分轨（消除重复重载 5.5GB 权重）；`polish_score_generic.py` 已内置 35 类乐器 `<dynamics>` 分层、钢琴/电钢谱号锁定与 `<part-name>` 去重；日志与中间文件默认隔离在 `<OutputDir>/_logs` 与 `_work`，绝不污染仓库目录。
 
 ---
 
-## 二、常用运行命令
-
-### 1. Route 1（默认首选）：`MuScriptor-large` 直出 + 乐器白名单
-全混音上下文里模型同时看见所有声部，独奏乐器（萨克斯/小提琴/大提琴/单簧管）最干净、速度最快（70–210s）。
+## 二、快速部署（新电脑）
 
 ```powershell
-.\scripts\run_audio2mscz_v2.ps1 `
+git clone https://github.com/GroguZhang/audio2mscz-v2.git
+cd audio2mscz-v2
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+- 仅跑 Route 1（先不下 1.8 GB 分轨模型）：`powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipModels`
+- 离线/弱网先不预热 HuggingFace：`powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipMuScriptor`
+
+---
+
+## 三、常用运行命令
+
+### 1. 推荐：统一 Python CLI（零策略报错，适合日常与 WorkBuddy）
+
+```powershell
+# 示例 A：Route 1 默认首选（自动调号 + 35乐器动态 + 锁钢琴谱号 + 音频实测力度清洗 + 自动QA）
+.\.venv\Scripts\python.exe .\scripts\cli.py `
+  --route route1 `
+  --input ".\input\song.mp3" `
+  --output-dir ".\output\Song_R1" `
+  --title "Song Title" `
+  --subtitle "Piano / E-Bass / Sax / Drums" `
+  --instruments "acoustic_piano,electric_bass,soprano_and_alto_sax,drums" `
+  --tempo-mode auto `
+  --audio-guided-clean `
+  --add-chords `
+  --export-daw-midi
+
+# 示例 B：一键预设 Profile（chamber | jazz | leadsheet | pop）+ 断点续跑 + 出分谱
+.\.venv\Scripts\python.exe .\scripts\cli.py `
+  --profile jazz `
+  --input ".\input\song.mp3" `
+  --output-dir ".\output\Song_Jazz" `
+  --keep-parts-pdf `
+  --resume
+
+# 示例 C：仅做环境/参数干跑检查（不启动 GPU 转录）
+.\.venv\Scripts\python.exe .\scripts\cli.py --input ".\input\song.mp3" --dry-run
+```
+
+### 2. 兼容旧版 PowerShell 命令（全部旧参数 100% 兼容）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_audio2mscz_v2.ps1 `
   -Route route1 `
   -InputFile ".\input\song.mp3" `
   -OutputDir ".\output\Song_R1" `
   -Title "Song Title" `
-  -Subtitle "Piano / E-Bass / Sax / Drums" `
   -Instruments "acoustic_piano,electric_bass,soprano_and_alto_sax,drums" `
-  -MuseScorePath "C:\Program Files\MuseScore 4\bin\MuseScore4.exe"
+  -TempoMode auto `
+  -AudioGuidedClean `
+  -AddChords
 ```
 
-### 2. Route 2（防护版）：`beat_this` + `RoFormer` + `HTDemucs-6s` + `Transkun V2`
-仅在需要细腻钢琴强弱动态（`Transkun V2`）、静音门控排错或精准全局 `beat_this` 节拍图时启用：
+### 3. 独立质检门禁（支持 MIDI + MusicXML + 音频偏移三合一）
 
 ```powershell
-.\scripts\run_audio2mscz_v2.ps1 `
-  -Route route2 `
-  -InputFile ".\input\song.mp3" `
-  -OutputDir ".\output\Song_R2" `
-  -Title "Song Title (Route 2 Safe)" `
-  -OtherInstruments "violin" `
-  -OtherProgram 40 `
-  -VocalProgram 65 `
-  -ExcludeStems "guitar" `
-  -TargetVelocity 80 `
-  -DrumVelocity 52 `
-  -QuantizeGrid 4
-```
-
-### 3. 硬性可演奏性审计（每次跑完必做）
-```powershell
-.\.venv\Scripts\python.exe .\scripts\audit_midi.py ".\output\Song_R1\Song Title.mid"
-```
-自动检测并标出：
-- `FAIL [guitar]`：`max_poly > 6`（六弦吉他不可能弹出的和弦）
-- `FAIL [piano-eaten]`：钢琴和弦被模型大量塞进吉他轨
-- `WARN [drums]`：`avg_vel > 70`（鼓声过响盖过主奏）
-- `WARN [独奏轨]`：萨克斯/提琴/人声等出现异常高复音重叠
-
-### 4. 谱面与混音后处理（解决贝斯串轨、吉他堆叠、钢琴乱切谱号、MuseScore 音量）
-```powershell
-# 示例：清理贝斯高音假和弦、限制吉他同时最多4音、移除钢琴小节内乱切谱号、写入真实 <dynamics> 记号
-.\.venv\Scripts\python.exe .\scripts\polish_v2_score.py `
-  --in-mid ".\output\Song_R1\Song Title.mid" `
-  --out-mid ".\output\Song_Polished\Song Title.mid" `
-  --raw-xml ".\output\Song_Polished\_raw.musicxml" `
-  --out-xml ".\output\Song_Polished\Song Title.musicxml" `
-  --title "Song Title (Polished)" `
-  --bpm 118
+.\.venv\Scripts\python.exe .\scripts\audit_midi.py `
+  ".\output\Song_R1\Song Title.mid" `
+  --xml ".\output\Song_R1\Song Title.musicxml" `
+  --audio ".\input\song.mp3"
 ```
 
 ---
 
-## 三、核心脚本说明
+## 四、核心脚本说明
 
 | 脚本 | 作用 |
 | :--- | :--- |
-| `scripts/run_audio2mscz_v2.ps1` | 主控脚本，支持 `route1`/`route2`、`-ExcludeStems`、`-Outputs "mscz,musicxml,mid,pdf"`、力度与量化参数 |
-| `scripts/extract_tempo_map.py` | 调用 `beat_this` 从原始混音提取全局节拍图（防止分轨漂移） |
-| `scripts/separate_stems.py` | 两阶段混合分轨（`MelBand RoFormer` + `HTDemucs-6s`）与静音门控检测 |
-| `scripts/align_and_merge.py` | 多轨 MIDI 对齐到全局节拍图 + 力度归一化 + `--vocal-mono` + `--bass-lowest` + `--drum-velocity` |
-| `scripts/polish_score_generic.py` | 通用 MusicXML 清洗（标题、单一干净速度、清理强制换行、结尾双竖线） |
-| `scripts/polish_v2_score.py` | 进阶后处理（贝斯单音上限截断、吉他 4 音封顶、锁定钢琴高/低音谱号、写入真实 `<dynamics>` `pp`/`p`/`mp`/`mf`/`f`） |
-| `scripts/rebalance_score.py` | 仅调整 MIDI 力度与 MusicXML `<volume>`（注：MuseScore 4 导入 XML 会忽略 `<volume>`，需用 `<dynamics>`） |
-| `scripts/audit_midi.py` | 自动化 MIDI 可演奏性质检门禁 |
-
----
-
-## 四、实测经验与避坑清单（必读）
-
-1. **首选 Route 1，慎用 Route 2 分轨**：`HTDemucs-6s` 只有 6 个桶，会把混响/电钢/管弦泛音抹进 `guitar` 与 `other`，单独喂给 `MuScriptor` 反而扒出 `max_poly=12~19` 的不可演奏和弦。
-2. **慎开 `clean_electric_guitar`**：密织体流行/爵士曲目中同时开 `acoustic_piano` 和 `clean_electric_guitar` 时，模型极易把钢琴和弦全倒进吉他。不需要吉他时直接去掉该标签，钢琴和主奏会立刻恢复干净。
-3. **MuseScore 4 混音平衡陷阱**：导入 MusicXML 时会忽略 `<midi-instrument><volume>`，Mixer 推子全部归零。要打开即有声部强弱区分，必须写入真正的 `<dynamics>` 力度记号（如 `pp`/`p`/`mp`/`mf`/`f`）或直接导入带不同 `velocity` 的 `.mid`。
-4. **交付前必须双门禁**：先跑 `audit_midi.py` 数值体检，再用 MuseScore 渲染 PNG 缩略图抽查开头/中段/结尾（确认没有贝斯上加线假和弦、钢琴小节内乱切谱号、AI 十六分音符复读幻觉）。
-5. **详细报告**：见 [BENCHMARK_4SONGS_REPORT.md](./BENCHMARK_4SONGS_REPORT.md) 与 [RESEARCH_REPORT.md](./RESEARCH_REPORT.md)。
+| `scripts/cli.py` | **统一主控 CLI**（Route 1/2、Profile 预设、SHA-256 断点续跑、`run_report.json`、NDJSON 事件） |
+| `scripts/run_audio2mscz_v2.ps1` | PowerShell 薄壳入口（100% 兼容旧参数并透传新参数至 `cli.py`） |
+| `scripts/musescore_runner.py` | MuseScore 4 自动探测、无弹窗隔离、120s 超时、魔数校验、防改写 `-M` 导入与分谱 PDF 导出 |
+| `scripts/harmony_and_key.py` | 纯 NumPy 自动调号检测、移调乐器升降号重拼与 Viterbi MusicXML `<harmony>` 和弦标记 |
+| `scripts/audio_guided_clean.py` | 60ms RMS 力度重建、±4s 双门限去鬼音、人声谐波频谱核验、分音高裁尾、可演奏清洗与双轨 MIDI |
+| `scripts/batch_muscriptor_stems.py` | Route 2 单次加载 `MuScriptor-large` 批量转录所有活跃分轨（消除 5 次冷重载） |
+| `scripts/extract_tempo_map.py` | `beat_this` 全局节拍图（坏拍修复 + 最小二乘拟合 + 9 拍平滑 + 稳速判定） |
+| `scripts/separate_stems.py` | 两阶段混合分轨（`MelBand RoFormer` + `HTDemucs-6s`）与静音门控 |
+| `scripts/align_and_merge.py` | 多轨 MIDI 对齐小节线简化可逆时间轴 + 强拍偏移标记 + Score/DAW 双导出 |
+| `scripts/polish_score_generic.py` | 统一 MusicXML 清洗（35 乐器 `<dynamics>`、锁钢琴谱号、`<part-name>` 去重、调号/和弦整合） |
+| `scripts/audit_midi.py` | MIDI + MusicXML + WAV–MIDI ±600ms 偏移自动化 QA 门禁 |
+| `scripts/polish_v2_score.py` / `rebalance_score.py` | 保留的旧版独立后处理脚本（其核心能力已全部收编进主流程） |
