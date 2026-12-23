@@ -30,3 +30,9 @@ _qa/
 *.musicxml
 *.log
 *.bak
+
+# Allow public showcase samples under examples/
+!examples/
+!examples/**
+!examples/**/*.png
+!examples/**/*.mid

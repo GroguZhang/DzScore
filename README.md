@@ -4,6 +4,7 @@
 
 **本地离线音频 → 多轨 MIDI & MuseScore 4 专业总谱工作流**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20CUDA-0078D4?style=flat-square&logo=windows)](https://github.com/GroguZhang/audio2mscz-v2)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![MuseScore](https://img.shields.io/badge/MuseScore-4.x%20Headless-1A73E8?style=flat-square)](https://musescore.org/)
@@ -14,7 +15,33 @@
 
 </div>
 
-> **仓库说明**：仅包含代码、配置、部署脚本与文档；**不包含**模型权重（`.ckpt`/`.th`）、虚拟环境（`.venv`）、音频素材和生成谱面。
+> **仓库声明**：本仓库仅包含编排代码、配置、部署脚本与作者本人原创 Suno 音频生成的演示样本；**不包含**任何第三方模型权重（`.ckpt`/`.th`）、虚拟环境（`.venv`）或受版权保护的音频与谱面。
+
+---
+
+## 🎨 效果展示（全离线 Route 1，零人工修谱）
+
+以下两首示例的源音频均为作者本人使用 **Suno** 生成的原创作品，经本项目 v2.1 全离线流程自动生成，附带**原律动 `_daw.mid`** 供下载试听（可直接用 MuseScore 4 或任意 DAW 打开）。
+
+### 1. *Shell, the Quiet Guardian* — 新古典室内乐（钢琴 + 大提琴）
+
+- **耗时**：`86.4s` ｜ **调号 / 速度**：G major / `♩ = 162`（单一速度记号）｜ **中途换谱号**：`0` ｜ **Audit**：✅ PASS
+- **听感与谱面**：音符时值极干净（仅四分/八分/二分/全音符，零 16 分碎音符），大提琴声部流畅可读。
+- **下载原律动 MIDI**：[Shell_the_Quiet_Guardian_daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
+
+<p align="center">
+  <img src="examples/shell_the_quiet_guardian/preview_page1.png" alt="Shell, the Quiet Guardian - Page 1" width="760">
+</p>
+
+### 2. *Autumn Stroll* — Fusion Jazz 五重奏（鼓 / 电贝斯 / 电吉他 / 高音萨克斯 / 电钢琴）
+
+- **耗时**：`385.7s` ｜ **调号 / 速度**：G minor / `♩ = 118`（单一速度记号，原曲提示 120 BPM）｜ **和弦**：`95` 个 ｜ **中途换谱号**：`0` ｜ **Audit**：✅ PASS
+- **听感与谱面**：5 个声部全部检出且乐器名无重复，萨克斯 / 电吉他 / 电贝斯 / 电钢律动层次清晰，`_daw.mid` 保留了最自然的 Swing / 微时差听感。
+- **下载原律动 MIDI**：[Autumn_Stroll_daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
+
+<p align="center">
+  <img src="examples/autumn_stroll/preview_page1.png" alt="Autumn Stroll - Page 1" width="760">
+</p>
 
 ---
 
@@ -63,27 +90,8 @@ flowchart LR
 | 作品 | 风格 / 编制 | 耗时 | 调号 / BPM | 和弦数 | 中途换谱号 | Audit |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | *Lazy Afternoon Jazz* | Cool Jazz（鼓 / 钢 / 贝斯 / 人声） | `110.1s` | Bb major / `160` | `84` | `0` | ✅ PASS |
-| *Shell, the Quiet Guardian* | 新古典室内乐（钢琴 / 大提琴） | `86.4s` | G major / `163` | — | `0` | ✅ PASS |
+| *Shell, the Quiet Guardian* | 新古典室内乐（钢琴 / 大提琴） | `86.4s` | G major / `162` | — | `0` | ✅ PASS |
 | *Autumn Stroll* | Fusion Jazz（鼓 / 贝斯 / 电吉他 / 萨克斯 / 电钢） | `385.7s` | G minor / `118` | `95` | `0` | ✅ PASS |
-
-> 注：复杂爵士/放克融合乐曲的 `_daw.mid` 保留了最自然的 Swing / 微时差听感，可直接用 **MuseScore 4** 或任意 DAW 试听。
-
----
-
-## 📦 输出目录结构
-
-```text
-output/<Project>/
-├── <Title>.mscz              # MuseScore 4 可编辑总谱（含标题/副标题/作者/排版）
-├── <Title>.musicxml          # 清洗润色后的标准 MusicXML
-├── <Title>.mid               # 制谱量化版 MIDI
-├── <Title>_daw.mid           # 原演奏微时差 / Swing 律动版 MIDI
-├── <Title>.pdf               # A4 总谱 PDF
-├── run_report.json           # 结构化耗时、音符/力度/和弦/偏移统计与 Audit 结果
-├── parts_pdf/                # 各声部分谱 PDF（启用 --keep-parts-pdf 时生成）
-├── _logs/                    # 运行日志（不污染仓库目录）
-└── _work/                    # 中间文件（可加 --clean-work 自动清理）
-```
 
 ---
 
@@ -160,27 +168,37 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
   --json-events
 ```
 
-### 5. 独立质检门禁
+### 5. 独立质检与旧版兼容
 
 ```powershell
+# 独立 QA 门禁
 .\.venv\Scripts\python.exe .\scripts\audit_midi.py `
   ".\output\Song_R1\Song Title.mid" `
   --xml ".\output\Song_R1\Song Title.musicxml" `
   --audio ".\input\song.mp3"
+
+# 兼容旧版 PowerShell 入口
+powershell -ExecutionPolicy Bypass -File .\scripts\run_audio2mscz_v2.ps1 `
+  -Route route1 -InputFile ".\input\song.mp3" -OutputDir ".\output\Song_R1" `
+  -Title "Song Title" -Instruments "acoustic_piano,electric_bass,soprano_and_alto_sax,drums" `
+  -TempoMode auto -AudioGuidedClean -AddChords
 ```
 
-### 6. 兼容旧版 PowerShell 入口
+---
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\run_audio2mscz_v2.ps1 `
-  -Route route1 `
-  -InputFile ".\input\song.mp3" `
-  -OutputDir ".\output\Song_R1" `
-  -Title "Song Title" `
-  -Instruments "acoustic_piano,electric_bass,soprano_and_alto_sax,drums" `
-  -TempoMode auto `
-  -AudioGuidedClean `
-  -AddChords
+## 📦 输出目录结构
+
+```text
+output/<Project>/
+├── <Title>.mscz              # MuseScore 4 可编辑总谱（含标题/副标题/作者/排版）
+├── <Title>.musicxml          # 清洗润色后的标准 MusicXML
+├── <Title>.mid               # 制谱量化版 MIDI
+├── <Title>_daw.mid           # 原演奏微时差 / Swing 律动版 MIDI
+├── <Title>.pdf               # A4 总谱 PDF
+├── run_report.json           # 结构化耗时、音符/力度/和弦/偏移统计与 Audit 结果
+├── parts_pdf/                # 各声部分谱 PDF（启用 --keep-parts-pdf 时生成）
+├── _logs/                    # 运行日志（不污染仓库目录）
+└── _work/                    # 中间文件（可加 --clean-work 自动清理）
 ```
 
 ---
@@ -200,3 +218,44 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run_audio2mscz_v2.ps1 `
 | `scripts/align_and_merge.py` | 多轨 MIDI 对齐小节线简化可逆时间轴与双导出 |
 | `scripts/polish_score_generic.py` | 统一 MusicXML 润色（35 乐器动态、锁谱号、单一速度记号、标题/作者、去重） |
 | `scripts/audit_midi.py` | MIDI + MusicXML + WAV–MIDI ±600ms 偏移自动化 QA 门禁 |
+
+---
+
+## 🤖 开发与测试环境说明
+
+- 本工作流的主要设计、编码、联调与多轮离线实测均在 **Google Antigravity** 中使用 **Gemini** 系列模型辅助完成。
+- 目前正在测试使用 **WorkBuddy** 等国产 Agent 平台按统一 CLI（`scripts/cli.py --json-events`）进行一键复现与批处理调度。
+
+---
+
+## ⚠️ 已知局限与欢迎贡献（PR / Issue）
+
+这是一个持续演进的个人开源工作流，**非常欢迎各位音乐人、音频开发者和 Agent 玩家一起提 Issue / PR 完善**！当前已知可继续优化的方向：
+
+1. **鼓组 128 分音符间距问题**：由于原始鼓击 MIDI 时值极短，MuseScore 导入时常渲染成密集的 128 分音符与休止符，导致融合爵士总谱页数偏多。
+2. **钢琴跨谱表下加线**：锁定上下谱表谱号（G2 / F4）消除了中途换谱号，但部分低音区音符仍可能滞留在高音谱表下方形成多条下加线（后续可做基于音高与手跨度的自动分谱重分配）。
+3. **跨平台支持**：目前主脚本针对 Windows 11 + NVIDIA CUDA 优化，欢迎贡献 macOS (MPS) / Linux 支持。
+4. **MuseScore 4.7.5 CLI 竞态**：Windows 上 `4.7.5` 存在已知偶发退出竞态（上游 #34445，建议升级至 `4.7.6+`）。
+
+---
+
+## 🙏 第三方开源模型、工具与致谢
+
+本项目只是**编排与后处理工作流**，不分发也不重新授权任何第三方模型权重。所有上游项目及模型均归其原作者所有，使用者需自行遵守各自协议：
+
+| 组件 | 用途 | 说明 |
+| :--- | :--- | :--- |
+| **[MuScriptor](https://huggingface.co/)** (`MuScriptor-large`) | 多乐器音频转录（AMT） | Route 1 / Route 2 核心转录模型 |
+| **[Transkun V2](https://github.com/Yujia-Yan/Transkun)** | 钢琴分轨高精度转录 | Route 2 钢琴轨专用 |
+| **[beat_this](https://github.com/CPJKU/beat_this)** | 全局节拍与强拍检测 | Route 2 节奏轴建模 |
+| **[MelBand RoFormer](https://github.com/ZFTurbo/Music-Source-Separation-Training)** | 人声 / 伴奏分离 | Route 2 第一阶段分轨 |
+| **[HTDemucs-6s](https://github.com/facebookresearch/demucs)** | 鼓 / 贝斯 / 吉他 / 钢琴 / 其他 6 轨分离 | Route 2 第二阶段分轨 |
+| **[MuseScore 4](https://musescore.org/)** | MIDI/MusicXML 转换、排版与 PDF 导出 | GPL-3.0 外部桌面程序，通过 CLI 调用，不打包进本仓库 |
+| **[mido](https://github.com/mido/mido) / NumPy / PyTorch** | MIDI 解析、信号处理与推理运行时 | Python 基础依赖 |
+| **示例音频说明** | `examples/` 中两首样本的源音频 | 由作者本人使用 **Suno** 生成的原创作品，仅展示其生成的首页谱面截图与 `_daw.mid` |
+
+---
+
+## 📄 License
+
+本项目自身代码与文档采用 [MIT License](LICENSE) 开源。
