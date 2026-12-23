@@ -203,6 +203,50 @@ def check_resumable(report_path: Path, expected_fp: str, out_dir: Path) -> dict[
     return rep
 
 
+def _find_tool(name: str, env_var: str, extra_candidates: list[Path]) -> Path | None:
+    """Resolve an external executable from env override -> PATH -> common install locations."""
+    override = os.environ.get(env_var, "").strip()
+    if override:
+        p = Path(override).expanduser()
+        if p.is_file():
+            return p.resolve()
+    which_hit = shutil.which(name)
+    if which_hit:
+        return Path(which_hit).resolve()
+    for cand in extra_candidates:
+        if cand.is_file():
+            return cand.resolve()
+    return None
+
+
+def _detect_uvx() -> Path | None:
+    home = Path.home()
+    return _find_tool(
+        "uvx",
+        "UVX_PATH",
+        [
+            home / ".local" / "bin" / "uvx.exe",
+            home / ".local" / "bin" / "uvx",
+            home / ".cargo" / "bin" / "uvx.exe",
+            home / ".cargo" / "bin" / "uvx",
+        ],
+    )
+
+
+def _detect_ffmpeg() -> Path | None:
+    home = Path.home()
+    cands: list[Path] = [
+        home / "scoop" / "shims" / "ffmpeg.exe",
+        Path(r"C:\ProgramData\chocolatey\bin\ffmpeg.exe"),
+        Path(r"C:\ffmpeg\bin\ffmpeg.exe"),
+    ]
+    winget_root = home / "AppData" / "Local" / "Microsoft" / "WinGet" / "Packages"
+    if winget_root.is_dir():
+        for pkg in sorted(winget_root.glob("Gyan.FFmpeg*"), reverse=True):
+            cands.extend(sorted(pkg.glob("**/bin/ffmpeg.exe"), reverse=True))
+    return _find_tool("ffmpeg", "FFMPEG_PATH", cands)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description="DzScore unified Python CLI (Audio -> Playable MuseScore 4 Score + MIDI + PDF + JSON Report)."
@@ -303,6 +347,25 @@ def main() -> None:
     want_pdf = "pdf" in requested
     need_notation = want_mscz or want_xml or want_pdf or args.keep_parts_pdf
 
+    # Preflight: resolve uvx & ffmpeg (supports stripped Agent PATHs via common install locations / env overrides)
+    uvx_path = _detect_uvx()
+    ffmpeg_path = _detect_ffmpeg()
+    need_ffmpeg = bool(args.audio_guided_clean or args.route == "route2" or input_path.suffix.lower() != ".wav")
+
+    if not args.dry_run:
+        if uvx_path is None:
+            logger.info(
+                "ERROR: 'uvx' not found on PATH (or ~/.local/bin). Install uv or set UVX_PATH.",
+                stage="preflight",
+            )
+            sys.exit(3)
+        if need_ffmpeg and ffmpeg_path is None:
+            logger.info(
+                "ERROR: 'ffmpeg' not found on PATH (or WinGet/Scoop/Chocolatey). Install ffmpeg (e.g. 'winget install Gyan.FFmpeg') or set FFMPEG_PATH.",
+                stage="preflight",
+            )
+            sys.exit(3)
+
     # Resolve MuseScore 4+
     ms_path: Path | None = None
     ms_ver_str: str | None = None
@@ -336,6 +399,8 @@ def main() -> None:
             "add_chords": args.add_chords,
             "audio_guided_clean": args.audio_guided_clean,
             "export_daw_midi": args.export_daw_midi,
+            "uvx": str(uvx_path) if uvx_path else None,
+            "ffmpeg": str(ffmpeg_path) if ffmpeg_path else None,
             "musescore": str(ms_path) if ms_path else None,
             "musescore_version": ms_ver_str,
             "musescore_warnings": ms_warnings,
@@ -367,6 +432,11 @@ def main() -> None:
         env["UV_CACHE_DIR"] = str(local_uv)
     if ms_path is not None:
         env["MUSCRIPTOR_MUSESCORE"] = str(ms_path)
+    extra_path_dirs = [str(p.parent) for p in (uvx_path, ffmpeg_path) if p is not None]
+    if extra_path_dirs:
+        cur_path = env.get("PATH", "")
+        env["PATH"] = os.pathsep.join(extra_path_dirs + ([cur_path] if cur_path else []))
+    uvx_bin = str(uvx_path) if uvx_path is not None else "uvx"
 
     venv_py = str(REPO_ROOT / ".venv" / "Scripts" / "python.exe")
     if not Path(venv_py).is_file():
@@ -399,7 +469,7 @@ def main() -> None:
             # Optional second unquantized pass is avoided; if export_daw_midi requested we record raw MIDI first or clean directly.
             r1_raw_mid = work_dir / "route1_muscriptor.mid"
             cmd = [
-                "uvx", "--offline", "--python", "3.12", "--torch-backend=cu128",
+                uvx_bin, "--offline", "--python", "3.12", "--torch-backend=cu128",
                 "muscriptor", "transcribe", str(input_path),
                 "--model", "large", "--device", "cuda", "--dtype", "bfloat16",
                 "--instruments", args.instruments,
@@ -468,7 +538,7 @@ def main() -> None:
 
             rc, sec = run_cmd(
                 [
-                    "uvx", "--offline", "--python", "3.12", "--torch-backend=cu128", "--from", "muscriptor",
+                    uvx_bin, "--offline", "--python", "3.12", "--torch-backend=cu128", "--from", "muscriptor",
                     "python", str(SCRIPT_DIR / "extract_tempo_map.py"),
                     "--input", str(input_path), "--output", str(tempo_json),
                     "--device", "cuda", "--beat-scale", str(args.beat_scale),
@@ -539,7 +609,7 @@ def main() -> None:
                 jobs_json = midi_stems_dir / "muscriptor_batch_jobs.json"
                 atomic_write_json(jobs_json, mu_jobs)  # type: ignore[arg-type]
                 batch_cmd = [
-                    "uvx", "--offline", "--python", "3.12", "--torch-backend=cu128", "--from", "muscriptor",
+                    uvx_bin, "--offline", "--python", "3.12", "--torch-backend=cu128", "--from", "muscriptor",
                     "python", str(SCRIPT_DIR / "batch_muscriptor_stems.py"),
                     "--jobs-json", str(jobs_json), "--model", "large", "--device", "cuda", "--dtype", "bfloat16",
                 ]

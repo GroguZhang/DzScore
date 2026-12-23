@@ -165,9 +165,9 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 .\.venv\Scripts\python.exe .\scripts\cli.py --input ".\input\song.mp3" --dry-run
 ```
 
-### 4. Agent / WorkBuddy 批处理调度
+### 4. 任意 Agent 平台调度（平台无关）
 
-直接传 `--json-events` 即可获得 NDJSON 实时进度事件流，配合 `--resume` 实现幂等重跑：
+**Agent 平台并不重要**——DzScore 的核心是一套标准的本地 CLI，内置 `uvx` / `ffmpeg` / `MuseScore 4` 启动前自检与自动路径补全（即使在精简 `PATH` 的 Agent 沙箱 Shell 下也能稳定运行）。无论是 **Google Antigravity**、**WorkBuddy**、**Claude Code**、**Cursor**、**Codex** 还是你自己的自动化脚本，直接调用统一入口并传 `--json-events` 即可获得 NDJSON 实时进度流，配合 `--resume` 实现幂等重跑：
 
 ```powershell
 .\.venv\Scripts\python.exe .\scripts\cli.py `
@@ -182,6 +182,8 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
   --keep-parts-pdf `
   --json-events
 ```
+
+> ✅ 已完成跨 Agent 平台零代码改动实测复现（Antigravity 构建 → WorkBuddy 全离线一次跑通五声部总谱 + 5 份分谱 PDF，`audit = pass`），完整耗时与逐轨审计数据见 [跨 Agent 平台全离线复现验证报告](docs/AGENT_VERIFICATION_REPORT.md)。
 
 ### 5. 独立质检与旧版兼容
 
@@ -236,10 +238,10 @@ output/<Project>/
 
 ---
 
-## 🤖 开发与测试环境说明
+## 🤖 跨 Agent 平台兼容性
 
-- 本工作流的主要设计、编码、联调与多轮离线实测均在 **Google Antigravity** 中使用 **Gemini** 系列模型辅助完成。
-- 同时支持 **WorkBuddy** 等 Agent 平台通过统一 CLI（`scripts/cli.py --json-events`）进行一键复现与批处理调度。
+- 本工作流的设计、编码与多轮离线实测主要在 **Google Antigravity** 中使用 **Gemini** 系列模型完成，并已在 **WorkBuddy** 等独立 Agent 平台上**零代码改动全离线跑通**（详见 [跨 Agent 平台复现验证报告](docs/AGENT_VERIFICATION_REPORT.md)）。
+- 只要你的 Agent 工具能执行本地命令（Antigravity / WorkBuddy / Claude Code / Cursor / Codex 等），均可直接通过 `scripts/cli.py --json-events` 无缝编排和批处理；也支持环境变量 `UVX_PATH` / `FFMPEG_PATH` / `MUSCRIPTOR_MUSESCORE` 显式覆盖工具路径。
 
 ---
 

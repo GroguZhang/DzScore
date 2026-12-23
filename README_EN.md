@@ -148,9 +148,15 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
   --keep-parts-pdf `
   --resume
 
-# Dry-run environment check (no GPU required)
+# Dry-run environment check (verifies uvx, ffmpeg & MuseScore 4 — no GPU required)
 .\.venv\Scripts\python.exe .\scripts\cli.py --input ".\input\song.mp3" --dry-run
 ```
+
+### 4. Works With Any Coding Agent (Platform-Agnostic)
+
+**The Agent platform doesn't matter.** DzScore is a self-contained CLI with built-in preflight auto-discovery for `uvx`, `ffmpeg`, and `MuseScore 4` (even inside stripped-`PATH` agent shells), structured `--json-events` NDJSON progress streams, and SHA-256 idempotent `--resume`.
+
+Whether you use **Google Antigravity**, **WorkBuddy**, **Claude Code**, **Cursor**, **Codex**, or plain scripts, any agent that can run a shell command can drive the full offline pipeline without modifying a single line of code. See our end-to-end cross-agent verification (built in Antigravity, reproduced 100% offline in WorkBuddy with `audit = pass`) in [Agent Verification Report](docs/AGENT_VERIFICATION_REPORT.md).
 
 ---
 
