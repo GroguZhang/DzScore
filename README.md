@@ -3,15 +3,16 @@
 # 🎼 DzScore
 
 **本地离线音频 → 多轨 MIDI & MuseScore 4 专业总谱工作流**  
-<sub>`Local Offline Audio to MuseScore 4 & Multi-Track MIDI` · 原名 `audio2mscz-v2`</sub>
+<sub>`Local Offline Audio to MuseScore 4 & Multi-Track MIDI` · 简体中文 | <a href="README_EN.md">English</a></sub>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20CUDA-0078D4?style=flat-square&logo=windows)](https://github.com/GroguZhang/DzScore)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![MuseScore](https://img.shields.io/badge/MuseScore-4.x%20Headless-1A73E8?style=flat-square)](https://musescore.org/)
 [![Offline](https://img.shields.io/badge/Mode-100%25%20Offline%20Capable-2EA44F?style=flat-square)](https://github.com/GroguZhang/DzScore)
-[![Version](https://img.shields.io/badge/Release-v2.1-6F42C1?style=flat-square)](https://github.com/GroguZhang/DzScore)
+[![Release](https://img.shields.io/badge/Release-v2.1.0-6F42C1?style=flat-square)](https://github.com/GroguZhang/DzScore/releases)
 
+*告别满屏 16 分碎音符、每小节乱变速度、中途乱换谱号、力度恒定 `100` 的机械扒谱。*  
 *输入 `.wav` / `.mp3` / `.flac`，零弹窗、可断点续跑地自动输出 **`.mscz` / `.musicxml` / `.mid` / `_daw.mid` / `.pdf` / 分谱 PDF** 与结构化 `run_report.json`。*
 
 </div>
@@ -70,6 +71,9 @@ flowchart LR
     Q --> J["run_report.json"]
 ```
 
+> **💡 为什么默认推荐不分轨直转（Route 1）？**  
+> 横向实测表明：对室内乐、爵士或含管弦乐的曲目，盲目先用 6 轨分轨模型切分再逐轨转录，会把混响与泛音抹进 `other`/`guitar` 轨，反而让独奏乐器被强行扒成 12+ 声部的不可演奏和弦（脏 5–8 倍）。**Route 1 在全混音上下文中配合乐器白名单直转，独奏声部串音极低且速度快 2–4 倍**；仅在标准流行 6 轨厚混音或需要极细腻钢琴动态（Transkun V2）时再切换 **Route 2**。详见 [扩展实测对比报告](docs/BENCHMARK_REPORT.md) 与 [生态调研笔记](docs/RESEARCH_NOTES.md)。
+
 ---
 
 ## 🚀 核心特性（v2.1）
@@ -79,7 +83,7 @@ flowchart LR
 | **统一 CLI 入口** | `scripts/cli.py` 摆脱 PowerShell 执行策略限制，支持 `--profile`、`--resume`（SHA-256 幂等断点续跑）、`--json-events`（NDJSON 实时进度流） |
 | **节奏与速度洁净度** | `--tempo-mode auto\|fixed\|map`：默认 `auto`/`fixed` 仅在首页保留**单一速度标记**（杜绝满屏速度变更），`map` 模式保留完整速度轴 |
 | **双轨 MIDI 出口** | 同步导出制谱用 `.mid` 与保留原演奏微时差 / Swing 律动的 `_daw.mid`（同一批清洗后音符） |
-| **原音频引导清洗** | 60ms RMS 能量重建真实力度、±4s 局部 Top-10% + 全局 -20dB 双门限去鬼音、人声 $f_0..4f_0$ 谐波频谱核验、±600ms 宽窗 WAV–MIDI 偏移诊断 |
+| **原音频引导清洗** | 60ms RMS 能量重建真实力度、±4s 局部 Top-10% + 全局 -20dB 双门限去鬼音、人声 `f0–4f0` 谐波频谱核验、±600ms 宽窗 WAV–MIDI 偏移诊断 |
 | **零依赖乐理润色** | 纯 NumPy Krumhansl-Kessler 自动调号检测、移调乐器升降号重拼、Viterbi `<harmony>` 和弦标记、35 类乐器 `<dynamics>` 分层、钢琴/电钢谱号锁定与 `<part-name>` 去重 |
 | **MuseScore 4 稳定驱动** | 自动探测本机安装路径、`CREATE_NO_WINDOW` 无弹窗、Qt 环境隔离、120s 超时防挂死、魔数校验、A4 自动排版与分谱 PDF 导出 |
 | **Route 2 单次加载提速** | `batch_muscriptor_stems.py` 单进程仅加载 1 次 `MuScriptor-large` 转录全部活跃分轨，避免重复重载 5.5GB 权重 |
@@ -96,9 +100,20 @@ flowchart LR
 
 ---
 
+## 💻 硬件与前置要求
+
+| 项目 | 建议配置 |
+| :--- | :--- |
+| **操作系统** | Windows 11（PowerShell 5.1 / 7+） |
+| **显卡（GPU）** | NVIDIA GPU + CUDA 12.8（推荐 **12 GB+ 显存**，如 RTX 4070 / 3090 / 4090；CPU 可运行但会非常慢） |
+| **磁盘空间** | 至少预留 **15 GB** 可用空间（用于 `.venv` 与首次下载的模型权重缓存） |
+| **必备工具** | [uv](https://docs.astral.sh/uv/)、[FFmpeg](https://ffmpeg.org/)（`winget install Gyan.FFmpeg`）、[MuseScore 4](https://musescore.org/)（建议 `4.7.6+`） |
+
+---
+
 ## ⚡ 快速开始
 
-### 1. 环境部署（新电脑）
+### 1. 环境部署
 
 ```powershell
 git clone https://github.com/GroguZhang/DzScore.git
@@ -128,7 +143,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
   --output-dir ".\output\Song_R1" `
   --title "Autumn Stroll" `
   --subtitle "Fusion Jazz · Sax / Piano / Electric Guitar / Bass / Drums" `
-  --composer "DoctorZhang" `
+  --composer "Your Name" `
   --instruments "electric_piano,clean_electric_guitar,electric_bass,soprano_and_alto_sax,drums" `
   --tempo-mode auto `
   --fill-gaps 0.25 `
@@ -150,7 +165,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 .\.venv\Scripts\python.exe .\scripts\cli.py --input ".\input\song.mp3" --dry-run
 ```
 
-### 4. WorkBuddy / Agent 调度
+### 4. Agent / WorkBuddy 批处理调度
 
 直接传 `--json-events` 即可获得 NDJSON 实时进度事件流，配合 `--resume` 实现幂等重跑：
 
@@ -160,7 +175,6 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
   --input "<音频路径>" `
   --output-dir "<输出目录>" `
   --title "<曲名>" `
-  --composer "DoctorZhang" `
   --tempo-mode auto `
   --audio-guided-clean `
   --add-chords `
@@ -225,7 +239,7 @@ output/<Project>/
 ## 🤖 开发与测试环境说明
 
 - 本工作流的主要设计、编码、联调与多轮离线实测均在 **Google Antigravity** 中使用 **Gemini** 系列模型辅助完成。
-- 目前正在测试使用 **WorkBuddy** 等国产 Agent 平台按统一 CLI（`scripts/cli.py --json-events`）进行一键复现与批处理调度。
+- 同时支持 **WorkBuddy** 等 Agent 平台通过统一 CLI（`scripts/cli.py --json-events`）进行一键复现与批处理调度。
 
 ---
 
@@ -246,7 +260,7 @@ output/<Project>/
 
 | 组件 | 用途 | 说明 |
 | :--- | :--- | :--- |
-| **[MuScriptor](https://huggingface.co/)** (`MuScriptor-large`) | 多乐器音频转录（AMT） | Route 1 / Route 2 核心转录模型 |
+| **[MuScriptor](https://github.com/muscriptor/muscriptor)** ([`MuScriptor-large`](https://huggingface.co/MuScriptor/muscriptor-large)) | 多乐器音频转录（AMT） | Route 1 / Route 2 核心转录模型（权重遵循 CC BY-NC 4.0） |
 | **[Transkun V2](https://github.com/Yujia-Yan/Transkun)** | 钢琴分轨高精度转录 | Route 2 钢琴轨专用 |
 | **[beat_this](https://github.com/CPJKU/beat_this)** | 全局节拍与强拍检测 | Route 2 节奏轴建模 |
 | **[MelBand RoFormer](https://github.com/ZFTurbo/Music-Source-Separation-Training)** | 人声 / 伴奏分离 | Route 2 第一阶段分轨 |

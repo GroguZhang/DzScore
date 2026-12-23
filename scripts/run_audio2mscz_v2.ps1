@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  audio2mscz_v2 PowerShell 主控入口（100% 向后兼容旧参数，并透传全部升级能力给 scripts\cli.py）。
+  DzScore PowerShell 兼容入口（100% 向后兼容旧版 audio2mscz_v2 参数，并透传全部能力给 scripts\cli.py）。
 .DESCRIPTION
   建议在自动化/WorkBuddy 环境下直接调用：
     .\.venv\Scripts\python.exe .\scripts\cli.py --route route1 --input ...
@@ -32,7 +32,7 @@ param(
     [string]$Subtitle = "",
 
     [Parameter(Mandatory = $false)]
-    [string]$Composer = "DoctorZhang",
+    [string]$Composer = "",
 
     # Route 1 (direct MuScriptor) instruments
     [Parameter(Mandatory = $false)]
@@ -175,7 +175,6 @@ $cliArgs = @(
     $CliPy,
     "--route", $Route,
     "--input", $InputFile,
-    "--composer", $Composer,
     "--instruments", $Instruments,
     "--other-instruments", $OtherInstruments,
     "--outputs", $Outputs,
@@ -197,6 +196,7 @@ if (-not [string]::IsNullOrWhiteSpace($OutputDir))     { $cliArgs += @("--output
 if (-not [string]::IsNullOrWhiteSpace($LogDir))        { $cliArgs += @("--log-dir", $LogDir) }
 if (-not [string]::IsNullOrWhiteSpace($Title))         { $cliArgs += @("--title", $Title) }
 if (-not [string]::IsNullOrWhiteSpace($Subtitle))      { $cliArgs += @("--subtitle", $Subtitle) }
+if (-not [string]::IsNullOrWhiteSpace($Composer))      { $cliArgs += @("--composer", $Composer) }
 if (-not [string]::IsNullOrWhiteSpace($ExcludeStems))  { $cliArgs += @("--exclude-stems", $ExcludeStems) }
 if (-not [string]::IsNullOrWhiteSpace($TempoLabel))    { $cliArgs += @("--tempo-label", $TempoLabel) }
 if (-not [string]::IsNullOrWhiteSpace($Key))           { $cliArgs += @("--key", $Key) }

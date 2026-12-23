@@ -46,7 +46,6 @@ _BINARY_NAMES = (
 _FALLBACK_PATHS = (
     r"C:\Program Files\MuseScore 4\bin\MuseScore4.exe",
     r"C:\Program Files (x86)\MuseScore 4\bin\MuseScore4.exe",
-    r"Z:\MuseScore 4\bin\MuseScore4.exe",
     "/Applications/MuseScore 4.app/Contents/MacOS/mscore",
     "~/MuseScore.AppImage",
     "~/Applications/MuseScore.AppImage",

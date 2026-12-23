@@ -1,4 +1,4 @@
-"""Unified, WorkBuddy-ready Python CLI orchestrator for audio2mscz_v2.
+"""Unified, Agent-ready Python CLI orchestrator for DzScore.
 
 Solves PowerShell ExecutionPolicy friction, isolates logs/temp artifacts inside <OutputDir>,
 implements idempotent SHA-256 resume manifests, emits structured run_report.json (and optional
@@ -205,7 +205,7 @@ def check_resumable(report_path: Path, expected_fp: str, out_dir: Path) -> dict[
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="audio2mscz_v2 unified Python CLI (Audio -> Playable MuseScore 4 Score + MIDI + PDF + JSON Report)."
+        description="DzScore unified Python CLI (Audio -> Playable MuseScore 4 Score + MIDI + PDF + JSON Report)."
     )
     p.add_argument("--config", default=None, help="Optional JSON file providing default CLI options")
     p.add_argument("--profile", choices=sorted(PROFILES.keys()), default=None, help="Preset profile (chamber|jazz|leadsheet|pop)")
@@ -215,7 +215,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--log-dir", default="", help="Log directory (default: <output-dir>/_logs; never pollutes repo)")
     p.add_argument("--title", default="")
     p.add_argument("--subtitle", default="")
-    p.add_argument("--composer", default="DoctorZhang")
+    p.add_argument("--composer", default="", help="Optional composer credit shown on score")
     p.add_argument("--outputs", default="mscz,musicxml,mid,pdf", help="Comma-separated deliverables")
     p.add_argument("--instruments", default="acoustic_piano,cello", help="Route 1 MuScriptor instrument whitelist")
     p.add_argument("--other-instruments", default="string_ensemble,acoustic_guitar", help="Route 2 'other' stem hint")
@@ -362,9 +362,9 @@ def main() -> None:
         env["HF_HOME"] = str(local_hf)
     if local_torch.is_dir() and not env.get("TORCH_HOME"):
         env["TORCH_HOME"] = str(local_torch)
-    d_uv = Path(r"D:\AI_Cache\uv")
-    if d_uv.is_dir() and not env.get("UV_CACHE_DIR"):
-        env["UV_CACHE_DIR"] = str(d_uv)
+    local_uv = REPO_ROOT / "models" / "uv_cache"
+    if local_uv.is_dir() and not env.get("UV_CACHE_DIR"):
+        env["UV_CACHE_DIR"] = str(local_uv)
     if ms_path is not None:
         env["MUSCRIPTOR_MUSESCORE"] = str(ms_path)
 
@@ -387,7 +387,7 @@ def main() -> None:
     polish_report: dict[str, Any] = {}
 
     logger.info(
-        f"=== audio2mscz_v2 Start | Route={args.route} | TempoMode={args.tempo_mode} | "
+        f"=== DzScore Start | Route={args.route} | TempoMode={args.tempo_mode} | "
         f"Polish={args.polish_level} | AudioClean={args.audio_guided_clean} | Chords={args.add_chords} ===",
         stage="start",
         progress=0.0,

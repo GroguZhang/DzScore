@@ -1,4 +1,4 @@
-"""Unified MusicXML polisher for audio2mscz (integrates polish_v2 + muscriptor-studio key/chords).
+"""Unified MusicXML polisher for DzScore (integrates score engraving + key/chord detection).
 
 Capabilities:
 - Sets clean title, subtitle, composer, and final light-heavy barlines.
@@ -120,7 +120,7 @@ def polish_musicxml(
     *,
     title: str = "Untitled Score",
     subtitle: str = "",
-    composer: str = "DoctorZhang",
+    composer: str = "",
     bpm: float = 0.0,
     tempo_label: str = "",
     preserve_tempo_map: bool = False,
@@ -148,9 +148,13 @@ def polish_musicxml(
         ident = ET.Element("identification")
         root.insert(1, ident)
     creator = ident.find("./creator[@type='composer']")
-    if creator is None:
-        creator = ET.SubElement(ident, "creator", {"type": "composer"})
-    creator.text = composer
+    composer_clean = (composer or "").strip()
+    if composer_clean:
+        if creator is None:
+            creator = ET.SubElement(ident, "creator", {"type": "composer"})
+        creator.text = composer_clean
+    elif creator is not None:
+        ident.remove(creator)
 
     # Credits
     for old_c in list(root.findall("credit")):
@@ -159,12 +163,14 @@ def polish_musicxml(
     insert_pos = list(root).index(pl_el) if pl_el is not None else 2
     credits = [
         make_credit(1, title, 22, "center", "top", 595, 1626, credit_type="title"),
-        make_credit(1, composer, 10, "right", "bottom", 1110, 1480, credit_type="composer"),
     ]
     if subtitle:
-        credits.insert(
-            1,
+        credits.append(
             make_credit(1, subtitle, 13, "center", "top", 595, 1565, credit_type="subtitle", font_style="italic"),
+        )
+    if composer_clean:
+        credits.append(
+            make_credit(1, composer_clean, 10, "right", "bottom", 1110, 1480, credit_type="composer"),
         )
     for offset, cr in enumerate(credits):
         root.insert(insert_pos + offset, cr)
@@ -339,12 +345,12 @@ def polish_musicxml(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Unified MusicXML polisher for multi-track audio2mscz.")
+    parser = argparse.ArgumentParser(description="Unified MusicXML polisher for DzScore.")
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--title", default="Untitled Score")
     parser.add_argument("--subtitle", default="")
-    parser.add_argument("--composer", default="DoctorZhang")
+    parser.add_argument("--composer", default="")
     parser.add_argument("--bpm", type=float, default=0.0, help="Global clean BPM (0 = keep first detected)")
     parser.add_argument("--tempo-label", default="", help="Optional expression word (e.g. Moderato)")
     parser.add_argument("--preserve-tempo-map", action="store_true", help="Keep <sound tempo> events, hide duplicate visual metronomes")

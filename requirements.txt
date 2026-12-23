@@ -1,4 +1,4 @@
-# audio2mscz_v2 Route 2 venv dependencies (Python 3.12 + CUDA 12.8)
+# DzScore Route 2 venv dependencies (Python 3.12 + CUDA 12.8)
 # Install PyTorch first with:
 #   uv pip install --python .venv/Scripts/python.exe torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 audio-separator==0.49.1

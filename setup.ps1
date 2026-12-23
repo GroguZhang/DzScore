@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
-  audio2mscz_v2 一键完整环境部署脚本（Windows PowerShell 5.1 / 7+）
-  在办公室新电脑上 clone 仓库后运行：powershell -ExecutionPolicy Bypass -File .\setup.ps1
+  DzScore 一键完整环境部署脚本（Windows PowerShell 5.1 / 7+）
+  在本地 clone 仓库后运行：powershell -ExecutionPolicy Bypass -File .\setup.ps1
 .DESCRIPTION
   自动检查系统前置要求（NVIDIA GPU / uv / ffmpeg / MuseScore 4），
   创建 Python 3.12 .venv 并安装 PyTorch CUDA 12.8 + Route 2 依赖，
@@ -21,7 +21,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
-Write-Host "=== audio2mscz_v2 完整环境部署与自检 ===" -ForegroundColor Cyan
+Write-Host "=== DzScore 完整环境部署与自检 ===" -ForegroundColor Cyan
 
 # 1. Check NVIDIA GPU
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
@@ -58,14 +58,13 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
     Write-Host "[OK] ffmpeg 已安装" -ForegroundColor Green
 }
 
-# 5. Auto-detect MuseScore 4 (explicit -> env -> C:\Program Files -> Z:\)
+# 5. Auto-detect MuseScore 4 (explicit -> env -> Program Files)
 $msCandidates = @()
 if (-not [string]::IsNullOrWhiteSpace($MuseScorePath)) { $msCandidates += $MuseScorePath }
 if (-not [string]::IsNullOrWhiteSpace($env:MUSCRIPTOR_MUSESCORE)) { $msCandidates += $env:MUSCRIPTOR_MUSESCORE }
 $msCandidates += @(
     "C:\Program Files\MuseScore 4\bin\MuseScore4.exe",
-    "C:\Program Files (x86)\MuseScore 4\bin\MuseScore4.exe",
-    "Z:\MuseScore 4\bin\MuseScore4.exe"
+    "C:\Program Files (x86)\MuseScore 4\bin\MuseScore4.exe"
 )
 $FoundMs = $null
 foreach ($c in $msCandidates) {
@@ -81,14 +80,10 @@ if ($null -ne $FoundMs) {
     Write-Host "[WARN] 未找到 MuseScore 4，请从 https://musescore.org 安装（运行时会自动探测或用 --musescore-path 指定）。" -ForegroundColor Yellow
 }
 
-# 6. Create directories & keep all model/uv caches self-contained on D: / repo models\
+# 6. Create directories & keep model caches self-contained inside repo models\
 New-Item -ItemType Directory -Force -Path "$Root\input", "$Root\output", "$Root\logs", "$Root\models", "$Root\models\hf_cache", "$Root\models\torch_cache" | Out-Null
 if (-not $env:HF_HOME)    { $env:HF_HOME    = "$Root\models\hf_cache" }
 if (-not $env:TORCH_HOME) { $env:TORCH_HOME = "$Root\models\torch_cache" }
-if ((Test-Path "D:\") -and -not $env:UV_CACHE_DIR) {
-    New-Item -ItemType Directory -Force -Path "D:\AI_Cache\uv" | Out-Null
-    $env:UV_CACHE_DIR = "D:\AI_Cache\uv"
-}
 
 # 7. Create Python 3.12 venv & install Route 2 dependencies
 if (-not (Test-Path -LiteralPath "$Root\.venv\Scripts\python.exe")) {
