@@ -36,3 +36,4 @@ _qa/
 !examples/**
 !examples/**/*.png
 !examples/**/*.mid
+!examples/**/*.mp3

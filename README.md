@@ -1,33 +1,34 @@
 <div align="center">
 
-# 🎼 audio2mscz-v2
+# 🎼 DzScore
 
-**本地离线音频 → 多轨 MIDI & MuseScore 4 专业总谱工作流**
+**本地离线音频 → 多轨 MIDI & MuseScore 4 专业总谱工作流**  
+<sub>`Local Offline Audio to MuseScore 4 & Multi-Track MIDI` · 原名 `audio2mscz-v2`</sub>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20CUDA-0078D4?style=flat-square&logo=windows)](https://github.com/GroguZhang/audio2mscz-v2)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20CUDA-0078D4?style=flat-square&logo=windows)](https://github.com/GroguZhang/DzScore)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![MuseScore](https://img.shields.io/badge/MuseScore-4.x%20Headless-1A73E8?style=flat-square)](https://musescore.org/)
-[![Offline](https://img.shields.io/badge/Mode-100%25%20Offline%20Capable-2EA44F?style=flat-square)](https://github.com/GroguZhang/audio2mscz-v2)
-[![Version](https://img.shields.io/badge/Release-v2.1-6F42C1?style=flat-square)](https://github.com/GroguZhang/audio2mscz-v2)
+[![Offline](https://img.shields.io/badge/Mode-100%25%20Offline%20Capable-2EA44F?style=flat-square)](https://github.com/GroguZhang/DzScore)
+[![Version](https://img.shields.io/badge/Release-v2.1-6F42C1?style=flat-square)](https://github.com/GroguZhang/DzScore)
 
 *输入 `.wav` / `.mp3` / `.flac`，零弹窗、可断点续跑地自动输出 **`.mscz` / `.musicxml` / `.mid` / `_daw.mid` / `.pdf` / 分谱 PDF** 与结构化 `run_report.json`。*
 
 </div>
 
-> **仓库声明**：本仓库仅包含编排代码、配置、部署脚本与作者本人原创 Suno 音频生成的演示样本；**不包含**任何第三方模型权重（`.ckpt`/`.th`）、虚拟环境（`.venv`）或受版权保护的音频与谱面。
+> **仓库声明**：本仓库仅包含编排代码、配置、部署脚本与作者本人在 **Suno 付费计划**期间生成的原创演示样本；**不包含**任何第三方模型权重（`.ckpt`/`.th`）、虚拟环境（`.venv`）或受版权保护的第三方音频与谱面。
 
 ---
 
 ## 🎨 效果展示（全离线 Route 1，零人工修谱）
 
-以下两首示例的源音频均为作者本人使用 **Suno** 生成的原创作品，经本项目 v2.1 全离线流程自动生成，附带**原律动 `_daw.mid`** 供下载试听（可直接用 MuseScore 4 或任意 DAW 打开）。
+以下两首示例的源音频均为作者本人在 **Suno 付费计划**期间生成的原创作品，经 **DzScore v2.1** 全离线流程自动生成。已同时提供**原曲 MP3** 与**原律动 `_daw.mid`** 供下载对比（MIDI 可直接用 MuseScore 4 或任意 DAW 试听）。
 
 ### 1. *Shell, the Quiet Guardian* — 新古典室内乐（钢琴 + 大提琴）
 
 - **耗时**：`86.4s` ｜ **调号 / 速度**：G major / `♩ = 162`（单一速度记号）｜ **中途换谱号**：`0` ｜ **Audit**：✅ PASS
 - **听感与谱面**：音符时值极干净（仅四分/八分/二分/全音符，零 16 分碎音符），大提琴声部流畅可读。
-- **下载原律动 MIDI**：[Shell_the_Quiet_Guardian_daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
+- **对比试听**：[原曲 MP3](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_original.mp3) ｜ [原律动 _daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
 
 <p align="center">
   <img src="examples/shell_the_quiet_guardian/preview_page1.png" alt="Shell, the Quiet Guardian - Page 1" width="760">
@@ -37,7 +38,7 @@
 
 - **耗时**：`385.7s` ｜ **调号 / 速度**：G minor / `♩ = 118`（单一速度记号，原曲提示 120 BPM）｜ **和弦**：`95` 个 ｜ **中途换谱号**：`0` ｜ **Audit**：✅ PASS
 - **听感与谱面**：5 个声部全部检出且乐器名无重复，萨克斯 / 电吉他 / 电贝斯 / 电钢律动层次清晰，`_daw.mid` 保留了最自然的 Swing / 微时差听感。
-- **下载原律动 MIDI**：[Autumn_Stroll_daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
+- **对比试听**：[原曲 MP3](examples/autumn_stroll/Autumn_Stroll_original.mp3) ｜ [原律动 _daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
 
 <p align="center">
   <img src="examples/autumn_stroll/preview_page1.png" alt="Autumn Stroll - Page 1" width="760">
@@ -100,8 +101,8 @@ flowchart LR
 ### 1. 环境部署（新电脑）
 
 ```powershell
-git clone https://github.com/GroguZhang/audio2mscz-v2.git
-cd audio2mscz-v2
+git clone https://github.com/GroguZhang/DzScore.git
+cd DzScore
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
@@ -252,7 +253,7 @@ output/<Project>/
 | **[HTDemucs-6s](https://github.com/facebookresearch/demucs)** | 鼓 / 贝斯 / 吉他 / 钢琴 / 其他 6 轨分离 | Route 2 第二阶段分轨 |
 | **[MuseScore 4](https://musescore.org/)** | MIDI/MusicXML 转换、排版与 PDF 导出 | GPL-3.0 外部桌面程序，通过 CLI 调用，不打包进本仓库 |
 | **[mido](https://github.com/mido/mido) / NumPy / PyTorch** | MIDI 解析、信号处理与推理运行时 | Python 基础依赖 |
-| **示例音频说明** | `examples/` 中两首样本的源音频 | 由作者本人使用 **Suno** 生成的原创作品，仅展示其生成的首页谱面截图与 `_daw.mid` |
+| **示例音频说明** | `examples/` 中两首样本的源音频 | 由作者本人在 **Suno 付费计划**期间生成的原创作品，附带原曲 MP3、首页谱面截图与 `_daw.mid` 供对比 |
 
 ---
 
