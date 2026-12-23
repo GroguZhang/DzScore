@@ -92,7 +92,7 @@ flowchart LR
 | Requirement | Recommendation |
 | :--- | :--- |
 | **OS** | Windows 11 (PowerShell 5.1 / 7+); PRs for macOS / Linux welcome |
-| **GPU** | NVIDIA GPU with CUDA 12.8 (**12 GB+ VRAM** recommended, e.g. RTX 4070 / 3090 / 4090) |
+| **GPU** | NVIDIA GPU with CUDA 12.8 (**8 GB+ VRAM should work** since `MuScriptor-large` in `bfloat16` peaks around ~6–8 GB; tested end-to-end on **12 GB VRAM / RTX 4070** — feedback from 8 GB / 6 GB GPU users via Issues is very welcome!) |
 | **Disk Space** | **15 GB+** free space for `.venv` and local model caches |
 | **Dependencies** | [uv](https://docs.astral.sh/uv/), [FFmpeg](https://ffmpeg.org/) (`winget install Gyan.FFmpeg`), [MuseScore 4](https://musescore.org/) (`4.7.6+` recommended) |
 

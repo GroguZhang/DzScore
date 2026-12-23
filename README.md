@@ -105,7 +105,7 @@ flowchart LR
 | 项目 | 建议配置 |
 | :--- | :--- |
 | **操作系统** | Windows 11（PowerShell 5.1 / 7+） |
-| **显卡（GPU）** | NVIDIA GPU + CUDA 12.8（推荐 **12 GB+ 显存**，如 RTX 4070 / 3090 / 4090；CPU 可运行但会非常慢） |
+| **显卡（GPU）** | NVIDIA GPU + CUDA 12.8（**8 GB+ 显存理论上可运行**，`bfloat16` 推理峰值约 6–8 GB；作者本地仅在 **12 GB 显存 / RTX 4070** 上完成全量实测，欢迎 8 GB / 6 GB 用户提 Issue 反馈实测情况；CPU 可运行但较慢） |
 | **磁盘空间** | 至少预留 **15 GB** 可用空间（用于 `.venv` 与首次下载的模型权重缓存） |
 | **必备工具** | [uv](https://docs.astral.sh/uv/)、[FFmpeg](https://ffmpeg.org/)（`winget install Gyan.FFmpeg`）、[MuseScore 4](https://musescore.org/)（建议 `4.7.6+`） |
 

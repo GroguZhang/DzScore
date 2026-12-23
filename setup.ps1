@@ -28,7 +28,7 @@ if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
     $gpuInfo = nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>$null
     Write-Host "[OK] NVIDIA GPU: $gpuInfo" -ForegroundColor Green
 } else {
-    Write-Host "[WARN] 未检测到 nvidia-smi。本流程依赖 NVIDIA GPU (CUDA 12.8, 推荐 12GB+ 显存)，CPU 会极慢。" -ForegroundColor Yellow
+    Write-Host "[WARN] 未检测到 nvidia-smi。本流程依赖 NVIDIA GPU (CUDA 12.8，8GB+ 显存理论可用，12GB 已实测)，CPU 会较慢。" -ForegroundColor Yellow
 }
 
 # 2. Check disk space (models + venv need ~12-15 GB free)
