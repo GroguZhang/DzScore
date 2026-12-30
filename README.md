@@ -29,7 +29,7 @@
 
 - **耗时**：`86.4s` ｜ **调号 / 速度**：G major / `♩ = 162`（单一速度记号）｜ **中途换谱号**：`0` ｜ **Audit**：✅ PASS
 - **听感与谱面**：音符时值极干净（仅四分/八分/二分/全音符，零 16 分碎音符），大提琴声部流畅可读。
-- **对比试听**：[原曲 MP3](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_original.mp3) ｜ [原律动 _daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
+- **对比试听**：[▶ MuseScore.com 在线滚动播放](https://musescore.com/user/118548524/scores/42655704) ｜ [原曲 MP3](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_original.mp3) ｜ [原律动 _daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
 
 <p align="center">
   <img src="examples/shell_the_quiet_guardian/preview_page1.png" alt="Shell, the Quiet Guardian - Page 1" width="760">
@@ -39,7 +39,7 @@
 
 - **耗时**：`385.7s` ｜ **调号 / 速度**：G minor / `♩ = 118`（单一速度记号，原曲提示 120 BPM）｜ **和弦**：`95` 个 ｜ **中途换谱号**：`0` ｜ **Audit**：✅ PASS
 - **听感与谱面**：5 个声部全部检出且乐器名无重复，萨克斯 / 电吉他 / 电贝斯 / 电钢律动层次清晰，`_daw.mid` 保留了最自然的 Swing / 微时差听感。
-- **对比试听**：[原曲 MP3](examples/autumn_stroll/Autumn_Stroll_original.mp3) ｜ [原律动 _daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
+- **对比试听**：[▶ MuseScore.com 在线滚动播放](https://musescore.com/user/118548524/scores/42655728) ｜ [原曲 MP3](examples/autumn_stroll/Autumn_Stroll_original.mp3) ｜ [原律动 _daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
 
 <p align="center">
   <img src="examples/autumn_stroll/preview_page1.png" alt="Autumn Stroll - Page 1" width="760">

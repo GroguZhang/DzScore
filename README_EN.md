@@ -29,7 +29,7 @@ Both examples below were generated from original Suno tracks (paid plan) via **D
 
 - **Runtime**: `86.4s` | **Key / Tempo**: G major / `♩ = 162` (single tempo mark) | **Mid-score clef flips**: `0` | **Audit**: ✅ PASS
 - **Result**: Ultra-clean rhythmic engraving (quarter/eighth/half/whole notes only, zero 16th-note clutter) with a smooth, readable cello part.
-- **A/B Listening**: [Original MP3](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_original.mp3) | [Micro-timing _daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
+- **A/B Listening**: [▶ Play on MuseScore.com](https://musescore.com/user/118548524/scores/42655704) | [Original MP3](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_original.mp3) | [Micro-timing _daw.mid](examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_daw.mid)
 
 <p align="center">
   <img src="examples/shell_the_quiet_guardian/preview_page1.png" alt="Shell, the Quiet Guardian - Page 1" width="760">
@@ -39,7 +39,7 @@ Both examples below were generated from original Suno tracks (paid plan) via **D
 
 - **Runtime**: `385.7s` | **Key / Tempo**: G minor / `♩ = 118` (single tempo mark; prompt 120 BPM) | **Chords**: `95` | **Mid-score clef flips**: `0` | **Audit**: ✅ PASS
 - **Result**: All 5 parts cleanly separated with deduplicated instrument names, auto-detected chord symbols, and natural Swing micro-timing preserved in `_daw.mid`.
-- **A/B Listening**: [Original MP3](examples/autumn_stroll/Autumn_Stroll_original.mp3) | [Micro-timing _daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
+- **A/B Listening**: [▶ Play on MuseScore.com](https://musescore.com/user/118548524/scores/42655728) | [Original MP3](examples/autumn_stroll/Autumn_Stroll_original.mp3) | [Micro-timing _daw.mid](examples/autumn_stroll/Autumn_Stroll_daw.mid)
 
 <p align="center">
   <img src="examples/autumn_stroll/preview_page1.png" alt="Autumn Stroll - Page 1" width="760">
