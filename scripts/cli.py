@@ -43,6 +43,7 @@ from musescore_runner import (  # noqa: E402
     convert_file,
     export_part_pdfs,
     find_musescore,
+    find_notation_backend,
     set_mscx_page_size,
 )
 from polish_score_generic import polish_musicxml  # noqa: E402
@@ -296,7 +297,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--disable-bass-lowest", action="store_true")
 
     # Engraving, Performance, Resume & WorkBuddy
-    p.add_argument("--musescore-path", default="", help="Optional explicit MuseScore4.exe path (auto-detected if empty)")
+    p.add_argument(
+        "--backend",
+        choices=["musescore", "bscore", "auto"],
+        default="musescore",
+        help="Notation CLI backend (default: musescore; bscore/auto are experimental)",
+    )
+    p.add_argument("--musescore-path", default="", help="Optional explicit MuseScore4.exe or bscore.exe path (auto-detected if empty)")
     p.add_argument("--page", choices=["a4", "letter"], default="a4")
     p.add_argument("--keep-parts-pdf", action="store_true", help="Export per-instrument part PDFs from the polished score")
     p.add_argument("--fast-preview", action="store_true", help="Use --no-prelude-forcing --batch-size 4 (faster preview, lower boundary continuity)")
@@ -366,13 +373,17 @@ def main() -> None:
             )
             sys.exit(3)
 
-    # Resolve MuseScore 4+
+    # Resolve notation backend (MuseScore 4 default; experimental BloodScore via --backend bscore|auto)
+    backend_used: str = args.backend
     ms_path: Path | None = None
     ms_ver_str: str | None = None
     ms_warnings: list[str] = []
     if need_notation or args.dry_run:
         try:
-            ms_path, ms_ver, ms_warnings = find_musescore(args.musescore_path or None)
+            backend_used, ms_path, ms_ver, ms_warnings = find_notation_backend(
+                args.backend,
+                args.musescore_path or None,
+            )
             ms_ver_str = ".".join(map(str, ms_ver))
             for w in ms_warnings:
                 logger.info(f"[WARN] {w}", stage="preflight")
@@ -401,6 +412,7 @@ def main() -> None:
             "export_daw_midi": args.export_daw_midi,
             "uvx": str(uvx_path) if uvx_path else None,
             "ffmpeg": str(ffmpeg_path) if ffmpeg_path else None,
+            "backend": backend_used,
             "musescore": str(ms_path) if ms_path else None,
             "musescore_version": ms_ver_str,
             "musescore_warnings": ms_warnings,

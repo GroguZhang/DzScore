@@ -26,8 +26,16 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 MUSESCORE_ENV_VAR = "MUSCRIPTOR_MUSESCORE"
+BSCORE_ENV_VAR = "BSCORE_PATH"
 DEFAULT_TIMEOUT_SEC = 120.0
 WARN_CRASH_VERSIONS = {(4, 7, 4), (4, 7, 5)}
+
+_BSCORE_BINARY_NAMES = ("bscore",)
+_BSCORE_FALLBACK_PATHS = (
+    "/Applications/BloodScore.app/Contents/MacOS/bscore",
+    "~/BloodScore/bscore.exe",
+    "~/BloodScore/bscore",
+)
 
 PAGE_SIZES_IN = {
     "a4": (8.27, 11.69),
@@ -202,6 +210,71 @@ def find_musescore(explicit_path: str | Path | None = None) -> tuple[Path, tuple
     if too_old:
         msg += " Found older versions: " + ", ".join(too_old)
     raise MuseScoreError(msg)
+
+
+def find_bscore(explicit_path: str | Path | None = None) -> tuple[Path, tuple[int, ...], list[str]]:
+    """Locate an experimental BloodScore `bscore` CLI executable.
+
+    Returns (path, version_tuple, warnings).
+    """
+    warnings: list[str] = [
+        "Experimental backend: BloodScore Windows preview is unsigned and not yet the default; "
+        "verify output against MuseScore 4 for critical engraving jobs."
+    ]
+    candidates: list[Path] = []
+
+    if explicit_path:
+        p = Path(explicit_path).expanduser()
+        if p.is_file():
+            candidates.append(p)
+        else:
+            warnings.append(f"Specified bscore path not found ({explicit_path}); trying auto-detection.")
+
+    env_override = os.environ.get(BSCORE_ENV_VAR)
+    if env_override:
+        p = Path(env_override).expanduser()
+        if p.is_file() and p not in candidates:
+            candidates.append(p)
+
+    for name in _BSCORE_BINARY_NAMES:
+        found = shutil.which(name)
+        if found:
+            p = Path(found)
+            if p not in candidates:
+                candidates.append(p)
+
+    for raw in _BSCORE_FALLBACK_PATHS:
+        p = Path(raw).expanduser()
+        if p.is_file() and p not in candidates:
+            candidates.append(p)
+
+    for cand in candidates:
+        ver = probe_version(cand)
+        if ver is not None and ver[0] >= 4:
+            return cand.resolve(), ver, warnings
+
+    raise MuseScoreError(
+        "BloodScore `bscore` executable not found. Set BSCORE_PATH or pass --musescore-path <path-to-bscore>."
+    )
+
+
+def find_notation_backend(
+    backend: str = "musescore",
+    explicit_path: str | Path | None = None,
+) -> tuple[str, Path, tuple[int, ...], list[str]]:
+    """Resolve notation CLI backend: 'musescore' (default), 'bscore' (experimental), or 'auto'."""
+    mode = (backend or "musescore").strip().lower()
+    if mode == "bscore":
+        path, ver, warns = find_bscore(explicit_path)
+        return "bscore", path, ver, warns
+    if mode == "auto":
+        try:
+            path, ver, warns = find_bscore(explicit_path)
+            return "bscore", path, ver, warns
+        except MuseScoreError:
+            pass
+    path, ver, warns = find_musescore(explicit_path)
+    return "musescore", path, ver, warns
 
 
 def build_midi_import_options(
