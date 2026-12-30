@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "exp/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax-and-cli:
+    name: Syntax & CLI Health (No GPU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight CLI dependencies
+        run: python -m pip install --quiet mido numpy
+
+      - name: Compile all Python scripts
+        run: python -m compileall -q scripts
+
+      - name: Check CLI --help entrypoints
+        run: |
+          python scripts/cli.py --help > /dev/null
+          python scripts/musescore_runner.py --help > /dev/null
+          python scripts/polish_score_generic.py --help > /dev/null
+          python scripts/audit_midi.py --help > /dev/null
+
+      - name: Verify dry-run JSON output (no GPU)
+        run: |
+          python scripts/cli.py \
+            --input examples/shell_the_quiet_guardian/Shell_the_Quiet_Guardian_original.mp3 \
+            --dry-run | python -c "import json, sys; d=json.load(sys.stdin); assert d['status']=='dry_run'; print('dry_run OK:', d['fingerprint'][:12])"

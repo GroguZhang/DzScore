@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GitHub Discussions (Q&A & Compatibility Threads)
+    url: https://github.com/GroguZhang/DzScore/discussions
+    about: Ask questions, share generated scores, or post 8GB / macOS / Linux compatibility notes.
+  - name: Troubleshooting FAQ
+    url: https://github.com/GroguZhang/DzScore/blob/main/docs/FAQ.md
+    about: Quick fixes for uvx, ffmpeg, MuseScore path, CUDA, VRAM, and antivirus prompts.

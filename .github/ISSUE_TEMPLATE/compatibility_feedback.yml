@@ -1,0 +1,45 @@
+name: Compatibility Feedback (8GB / macOS / Linux)
+description: Share real-world test results from GPUs or OSes the author doesn't have (6GB/8GB VRAM, macOS MPS, Linux CUDA/ROCm).
+title: "[Compat]: "
+labels: ["compatibility", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The author only has **Windows 11 + 12 GB NVIDIA GPU (RTX 4070)** hardware, so feedback from **6 GB / 8 GB GPUs, macOS, and Linux** helps everyone!
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 10/11 (NVIDIA <= 8 GB VRAM)
+        - Windows 10/11 (CPU / AMD / Intel)
+        - macOS (Apple Silicon / MPS)
+        - Linux (NVIDIA CUDA)
+        - Linux (AMD ROCm / CPU)
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Exact Hardware & VRAM / RAM
+      placeholder: e.g. RTX 3070 Laptop 8 GB, 32 GB RAM
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Outcome
+      options:
+        - Worked end-to-end (PASS)
+        - Partially worked (with warnings / workarounds)
+        - Failed (OOM / driver / path / crash)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Runtime, Peak VRAM & Notes
+      description: Paste any timings, peak VRAM, `run_report.json` summary, or changes needed to run.
+    validations:
+      required: true

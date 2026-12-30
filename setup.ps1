@@ -128,7 +128,15 @@ if (-not $SkipMuScriptor) {
 Write-Host ">>> 验证 CUDA..." -ForegroundColor Cyan
 & "$Root\.venv\Scripts\python.exe" -c "import torch; print('torch:', torch.__version__, '| cuda:', torch.cuda.is_available(), '| gpu:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
 
+$sampleAudio = Join-Path $Root "examples\shell_the_quiet_guardian\Shell_the_Quiet_Guardian_original.mp3"
+if (Test-Path -LiteralPath $sampleAudio) {
+    Write-Host ">>> 运行 1 秒环境自检 (--dry-run)..." -ForegroundColor Cyan
+    & "$Root\.venv\Scripts\python.exe" "$Root\scripts\cli.py" --input $sampleAudio --dry-run
+}
+
 Write-Host ""
 Write-Host "=== 部署完成！ ===" -ForegroundColor Green
-Write-Host "推荐统一 Python 入口：.\.venv\Scripts\python.exe .\scripts\cli.py --help"
-Write-Host "兼容 PowerShell 入口：powershell -ExecutionPolicy Bypass -File .\scripts\run_audio2mscz_v2.ps1 ..."
+Write-Host "最快上手（双击 / 拖放）：直接把 .mp3/.wav/.flac 拖到 transcribe_drop.bat 上即可"
+Write-Host "内置示例端到端自检（约 86s，12GB GPU 实测）："
+Write-Host '  .\.venv\Scripts\python.exe .\scripts\cli.py --profile chamber --input ".\examples\shell_the_quiet_guardian\Shell_the_Quiet_Guardian_original.mp3" --output-dir ".\output\self_check_shell" --title "Shell, the Quiet Guardian" --audio-guided-clean --export-daw-midi'
+Write-Host "遇到问题请查看：docs\FAQ.md"

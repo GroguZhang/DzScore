@@ -98,9 +98,18 @@ flowchart LR
 
 ---
 
-## ⚡ Quick Start
+## ⚡ 5-Minute Quick Start
 
-### 1. Setup
+### 0. No-CLI Path (Windows)
+
+1. **Download**: `git clone https://github.com/GroguZhang/DzScore.git` (or `Code → Download ZIP` and extract).
+2. **Double-click `setup.bat`**: checks GPU / `uv` / `ffmpeg` / MuseScore 4, creates `.venv`, caches model weights, and runs a 1-second `--dry-run` check.
+3. **Drag & Drop**: drag any `.mp3 / .wav / .flac` onto **`transcribe_drop.bat`**, pick `1–4` (`chamber / jazz / leadsheet / pop`), and press Enter.
+4. **Get Your Score**: opens the output folder automatically (`.mscz`, `.musicxml`, `.mid`, `_daw.mid`, full & part `.pdf`).
+
+> Hit a snag? See [Troubleshooting FAQ](docs/FAQ.md). Don't have a 12 GB RTX 4070? If you test on **6 GB / 8 GB VRAM, macOS, or Linux**, please share your results in [Discussions](https://github.com/GroguZhang/DzScore/discussions) or via the [Compatibility Feedback template](https://github.com/GroguZhang/DzScore/issues/new?template=compatibility_feedback.yml)!
+
+### 1. CLI Setup
 
 ```powershell
 git clone https://github.com/GroguZhang/DzScore.git

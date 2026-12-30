@@ -111,9 +111,18 @@ flowchart LR
 
 ---
 
-## ⚡ 快速开始
+## ⚡ 5 分钟快速开始
 
-### 1. 环境部署
+### 0. 非开发者一键路径（Windows）
+
+1. **下载仓库**：`git clone https://github.com/GroguZhang/DzScore.git`（或点右上角 `Code → Download ZIP` 解压）。
+2. **双击 `setup.bat`**：自动检测 GPU / `uv` / `ffmpeg` / MuseScore 4、创建 `.venv`、下载模型缓存并运行 1 秒自检。
+3. **拖拽音频出谱**：直接把 `.mp3 / .wav / .flac` 拖到 **`transcribe_drop.bat`** 图标上，按提示选 `1–4`（`chamber / jazz / leadsheet / pop`），回车即跑。
+4. **拿成品**：完成后会自动打开输出目录（含 `.mscz` / `.musicxml` / `.mid` / `_daw.mid` / 总谱与分谱 `.pdf`）。
+
+> 遇到环境或显存问题？先看 [常见问题 FAQ](docs/FAQ.md)；如果你用的是 **8 GB / 6 GB 显卡、macOS 或 Linux**（作者暂无对应设备），非常欢迎到 [Discussions](https://github.com/GroguZhang/DzScore/discussions) 或用 [兼容性反馈模板](https://github.com/GroguZhang/DzScore/issues/new?template=compatibility_feedback.yml) 留下实测结果！
+
+### 1. 命令行环境部署
 
 ```powershell
 git clone https://github.com/GroguZhang/DzScore.git

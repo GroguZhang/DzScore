@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a crash, installation failure, or transcription/engraving bug (please attach run_report.json if available).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **DzScore**! Check [docs/FAQ.md](https://github.com/GroguZhang/DzScore/blob/main/docs/FAQ.md) first for common Windows / PATH / CUDA fixes.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and the command or launcher (`setup.bat` / `transcribe_drop.bat` / `cli.py`) you used.
+    validations:
+      required: true
+  - type: input
+    id: os_gpu
+    attributes:
+      label: OS, GPU & VRAM
+      placeholder: e.g. Windows 11, RTX 4060 (8 GB) or macOS 15 M3
+    validations:
+      required: true
+  - type: input
+    id: musescore
+    attributes:
+      label: MuseScore 4 version
+      placeholder: e.g. 4.7.8 (or not installed)
+    validations:
+      required: false
+  - type: textarea
+    id: report
+    attributes:
+      label: run_report.json / error log
+      description: Paste the relevant snippet from `output/<project>/run_report.json` or `_logs/run_*.log`.
+      render: json
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick checks
+      options:
+        - label: I tested `cli.py --dry-run` (or checked `docs/FAQ.md`).
+          required: false
+        - label: No copyrighted third-party audio or personal credentials are attached.
+          required: true
